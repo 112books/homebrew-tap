@@ -31,9 +31,6 @@ Update with `brew upgrade --cask set-me-free`.
 
 ## Favàritx Tallafoc
 
-Not published yet: the first release is still pending, so the cask is not in the tap. It
-will appear on its own as soon as the project publishes a release with a good zip.
-
 ```bash
 brew install --cask 112books/tap/favaritz
 ```
