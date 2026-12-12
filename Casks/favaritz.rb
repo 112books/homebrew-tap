@@ -18,8 +18,10 @@ cask "favaritz" do
   # The download arrives quarantined. install.sh runs the DNS daemon as root, and Gatekeeper
   # cannot show an answerable dialog in that context: it kills the process (exit 137) and
   # leaves the installation half-done. Strip the flag before the privileged script runs.
-  preflight do
-    system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", staged_path.to_s]
+  preflight_steps do
+    run "/usr/bin/xattr",
+        args:         ["-dr", "com.apple.quarantine", "{{staged_path}}"],
+        must_succeed: false
   end
 
   # The archive ships install.sh, which needs root: it installs the DNS daemon, its
