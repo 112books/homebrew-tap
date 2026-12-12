@@ -1,69 +1,69 @@
-# Homebrew tap for Set Me Free
+# LinuxBCN Homebrew tap
 
-Homebrew cask for [Set Me Free](https://github.com/112books/set-me-free), a macOS menu bar
-app that shows memory pressure, lists the apps using the most RAM and lets you purge memory
-or quit them safely.
+Homebrew casks for the macOS apps made at [LinuxBCN](https://linuxbcn.com):
 
-## Install
+| Cask | What it is |
+|---|---|
+| `set-me-free` | Menu bar RAM monitor: memory pressure, top memory consumers, safe quitting and memory purge |
+| `favaritz` | Favàritx Tallafoc: encrypted DNS, tracker blocking and a local DNS proxy with a system daemon |
 
-The shortest way (Homebrew 6+ treats third-party taps as untrusted; a fully qualified name
-trusts just this cask, nothing else):
+## Set Me Free
 
 ```bash
 brew install --cask 112books/tap/set-me-free
 ```
 
-> **Coming from a manual install?** Homebrew refuses to overwrite an app it did not install. Quit the app, delete `/Applications/SetMeFree.app`, then run the command above.
-
-Or tap first and trust the cask explicitly:
+The fully qualified name matters: since Homebrew 6, casks from third-party taps are not
+loaded until you trust them. This form trusts just this cask (Homebrew asks for a `y`). If
+you prefer to do it once and for all:
 
 ```bash
 brew tap 112books/tap
-brew trust --cask 112books/tap/set-me-free
+brew trust --tap 112books/tap
 brew install --cask set-me-free
 ```
 
-In a `Brewfile`:
-
-```ruby
-tap "112books/tap", trusted: true
-cask "set-me-free"
-```
-
-### Why the trust step
-
-Casks are Ruby code, so since Homebrew 6.0.0 non-official taps are not loaded until you
-trust them. `brew trust` only authorises loading the package definition; it does not change
-anything else. Revoke it with `brew untrust --cask 112books/tap/set-me-free`.
-
-### After installing
-
 The app is signed ad hoc (no Apple Developer certificate), so macOS quarantines it on first
-launch. Allow it once — either remove the quarantine flag:
+launch. Allow it once with `xattr -dr com.apple.quarantine /Applications/SetMeFree.app`, or
+open **System Settings → Privacy & Security** and choose **Open Anyway**.
+
+Update with `brew upgrade --cask set-me-free`.
+
+## Favàritx Tallafoc
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/SetMeFree.app
+brew install --cask 112books/tap/favaritz
 ```
 
-or open **System Settings → Privacy & Security** and choose **Open Anyway**.
+**This one uses `sudo`.** Favàritx is not just an app: it installs a root DNS daemon
+(`com.favaritx.dnsd`), adds pf anchors to `/etc/pf.conf` (a backup is kept as
+`/etc/pf.conf.favaritx.bak`) and points the system DNS at `127.0.0.1`. The cask runs the
+project's own `install.sh` with `root` privileges, and `brew uninstall --cask favaritz` runs
+`uninstall.sh`, which restores the system DNS, unloads the daemon and removes the pf anchors.
 
-## Update
+Check what is installed and how the service is doing:
 
 ```bash
-brew upgrade --cask set-me-free
+sudo cat /usr/local/etc/favaritx/installed
+sudo launchctl print system/com.favaritx.dnsd | head -5
+TOKEN=$(sudo cat /usr/local/etc/favaritx/api-token)
+curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8471/api/status
 ```
 
-A scheduled GitHub Action bumps `version` and `sha256` in `Casks/set-me-free.rb` whenever a
-new release is published upstream, so `brew upgrade` always picks up the latest build.
+## How the casks stay up to date
 
-## Uninstall
+A scheduled GitHub Action pins each cask to the latest upstream release (version and
+sha256), after checking that the published zip survives `unzip` with its code signature
+intact — Homebrew extracts casks with `unzip`, and a zip with AppleDouble (`._*`) entries
+breaks the ad hoc signature. A cask without an upstream release is not published.
 
-```bash
-brew uninstall --zap --cask set-me-free   # --zap also removes preferences
-```
+## Trust
 
-## Notes
+Casks are Ruby code, so since Homebrew 6.0.0 non-official taps are not loaded until you trust
+them (`brew trust`), and `brew uninstall` revokes item-level trust. Trusting the whole tap,
+or installing with the fully qualified name, is the simplest way to keep things working.
 
-- Apple Silicon only: the published binary is arm64.
-- The cask does not use `auto_updates`: the app has no built-in updater, Homebrew is the
-  update mechanism.
+## Licence
+
+MIT. The apps themselves are at [112books/set-me-free](https://github.com/112books/set-me-free)
+and [112books/favaritx](https://github.com/112books/favaritx).
