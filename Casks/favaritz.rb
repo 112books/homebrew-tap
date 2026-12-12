@@ -1,7 +1,7 @@
 cask "favaritz" do
   # publish-tap.sh reescriu aquests dos valors amb els de l'última release.
-  version "1.1.0"
-  sha256 "f5e52c026176c60303424185f2fc53d46eae492413ceda90ad5f72491e5b421c"
+  version "1.1.1"
+  sha256 "eebbd204d8e05ce185abfd82b912ee18294b9e2c59d606a225ecf60d68a788b3"
 
   url "https://github.com/112books/favaritx/releases/download/v#{version}/Favaritz-#{version}.zip"
   name "Favàritx Tallafoc"
