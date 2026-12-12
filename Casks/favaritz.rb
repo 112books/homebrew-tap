@@ -19,7 +19,7 @@ cask "favaritz" do
   # cannot show an answerable dialog in that context: it kills the process (exit 137) and
   # leaves the installation half-done. Strip the flag before the privileged script runs.
   preflight do
-    system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", staged_path]
+    system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", staged_path.to_s]
   end
 
   # The archive ships install.sh, which needs root: it installs the DNS daemon, its
